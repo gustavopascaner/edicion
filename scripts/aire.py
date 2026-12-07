@@ -17,6 +17,10 @@ oyó clip por clip (tiempos fiables a ±0,1 s, align.py):
     vecinas ≥ 0,15 s (o un «eh/mmm/este» conocido) y sin palabras del guion faltando cerca
 Cada hueco se pasa a tiempos del crudo y se aplica en tight.json (se parte o recorta la frase; el texto se reparte por las palabras oídas);
 después edl.py vuelve a armar el corte y lo verifica. Con --report no cambia nada: informa el aire que queda (⚠️ si supera los umbrales).
+PAUSA NATURAL (aprendizaje del playbook de Nate Herk): la pausa después de una coma, «:», «?» o un marcador de lista («primero,»)
+se respeta hasta config.beat_max (0,45 s); si es más larga queda en config.beat (0,30 s). MULETILLA PEGADA: una muletilla que corre
+sin bache hasta la palabra de al lado (nada ≥ config.filler_dip_db, 10 dB, por debajo del habla) se queda si dura < config.filler_glued_max
+(0,8 s): sacarla recorta la palabra vecina y suena mordida («cortar entre frases, nunca dentro»). Las largas (el «eeeh» de 2 s) salen igual.
 Sale con 3 si cambió tight.json (edl.py hace la segunda pasada), 0 si no había nada que sacar. config: "aire": false lo desactiva.
 """
 import os as _o,sys as _s,subprocess as _sp
@@ -67,9 +71,24 @@ def ctx(a,b):
     pv=[x['w'] for x in heard if x['e']<=a+0.05][-2:];nx=[x['w'] for x in heard if x['s']>=b-0.05][:2]
     return f"…{' '.join(pv)} | {' '.join(nx)}…"
 holes=[]   # [a, b, tipo, detalle]  en segundos de la línea de tiempo
+BEAT=cfg.get('beat',0.30) or 0;BEAT_MAX=cfg.get('beat_max',0.45);DIP=cfg.get('filler_dip_db',10);GLUED_MAX=cfg.get('filler_glued_max',0.8)
+MARCAS={'primero','segundo','tercero','cuarto','quinto','despues','ultimo','finalmente'}
+beat_ends=[]   # fin (s, línea de tiempo) de cada palabra del subtítulo que pide pausa natural
+for cp in E['caps']:
+    for wd in cp['words']:
+        t=wd['w'].rstrip()
+        if t.endswith((',',';',':','?','…')) or (norm(t) in MARCAS and not t.endswith(('.','!'))): beat_ends.append(wd['e']/FPS)
+es_beat=lambda a:BEAT and any(a-0.35<=e<=a+0.3 for e in beat_ends)   # la pausa medida arranca después de la cola de la palabra
+BEATS=[];PEGADAS=[]
+def bache(t0,t1):   # ¿hay un bache real (≥ DIP dB bajo el habla) entre t0 y t1? sin bache la muletilla está pegada a la palabra
+    return min(ENV[max(0,int(t0/HOP)):max(int(t0/HOP)+1,min(n,int(math.ceil(t1/HOP))))] or [-99])<=SP-DIP
 # 1 · pausas largas → dejar KEEP de aire en el medio (más los márgenes que agrega edl.py: ≈ 0,2 s en total)
 pauses=runs(lambda i:ENV[i]<=TH_LOW,PAUSE_MAX,0,int(tail_from/HOP))
-for a,b in pauses: holes.append([a+0.02,b-0.02,'pausa',f'{b-a:.2f} s'])   # edl.py vuelve a poner sus márgenes (≈ 0,12 s) al rearmar: queda ≈ 0,2 s de aire
+for a,b in pauses:
+    if es_beat(a):
+        if b-a<=BEAT_MAX: BEATS.append((a,b));continue
+        holes.append([a+BEAT-0.1,b-0.02,'pausa',f'{b-a:.2f} s · natural → {BEAT:.2f} s']);continue
+    holes.append([a+0.02,b-0.02,'pausa',f'{b-a:.2f} s'])   # edl.py vuelve a poner sus márgenes (≈ 0,12 s) al rearmar: queda ≈ 0,2 s de aire
 # 1b · valles: por debajo del habla pero sobre el umbral de pausa (aire, ruido de sala) → solo si Whisper, oyendo ese tramo SOLO, no oye nada
 VALLE_DB=cfg.get('valle_db',7);VALLE_MIN=cfg.get('valle_min',0.40)
 SM=[sum(ENV[max(0,i-2):i+3])/len(ENV[max(0,i-2):i+3]) for i in range(n)]
@@ -103,6 +122,9 @@ for a,b in runs(lambda i:SM[i]<=SP-VALLE_DB,VALLE_MIN,0,int(tail_from/HOP)):
     if sum(max(0,min(b,pb)-max(a,pa)) for pa,pb in pauses)>=0.8*(b-a): continue   # ya es (casi todo) una pausa
     sa,sb=_src(a),_src(b-0.001)
     if any(p0<sb+0.1 and p1>sa-0.1 for p0,p1 in PROT): VDESC.append(f'- valle {a:.2f}s ({b-a:.2f} s) se queda: protegido (sacarlo se comía una palabra según align.py)');continue
+    if es_beat(a):
+        if b-a<=BEAT_MAX: BEATS.append((a,b));continue
+        a=a+BEAT-0.12
     ok,t1,t2,perd=_sobra(a,b);pk=max(ENV[int(a/HOP):int(b/HOP)] or [-99])
     if not ok: VDESC.append(f'- valle {a:.2f}s ({b-a:.2f} s, máx {pk:.0f} dB) se queda: sin él se pierde «{" ".join(perd)}» (con: «{t1}» · sin: «{t2}»)');continue
     valles.append((a,b));holes.append([a+0.02,b-0.02,'pausa',f'valle {b-a:.2f} s · máx {pk:.0f} dB · sin él Whisper oye lo mismo'])
@@ -114,6 +136,8 @@ for a,b in runs(lambda i:ENV[i]>TH_LOW and not cov[i],FILL_MIN):   # tramo sin p
     while i0>0 and not cov[i0-1] and (a-i0*HOP)<0.06: i0-=1
     while i1<n and not cov[i1] and (i1*HOP-b)<0.06: i1+=1
     h0,h1=i0*HOP,i1*HOP
+    gl=(i0>0 and cov[i0-1] and not bache(i0*HOP,(i0+16)*HOP)) or (i1<n and cov[i1] and not bache((i1-16)*HOP,i1*HOP))
+    if gl and b-a<GLUED_MAX: PEGADAS.append((a,b,f'voz sin palabra {b-a:.2f} s'));continue   # pegada a una palabra: cortarla la recorta
     if i0>0 and cov[i0-1]:   # pega a una palabra sin pausa en el medio (los tiempos de Whisper son ±0,1 s): cortar en el punto más callado de los
         j=min(range(i0+2,min(i1,i0+16)),key=lambda k:ENV[k],default=i0+5);h0=j*HOP   # 150 ms siguientes (la transición «s → eh» suele tener un bache)
     if i1<n and cov[i1]:
@@ -131,6 +155,8 @@ while k<len(heard):
     gp=a-pv[-1]['e'] if pv else None;gn=nx[0]['s']-b if nx else None
     thr=0.05 if all(norm(x['w']) in FILLERS for x in g) else 0.15   # «eh/este/bueno» conocidos: alcanza con no pisar a las vecinas; lo demás, bien aislado
     if (gp is not None and gp<thr) or (gn is not None and gn<thr): continue
+    if (gp is not None and gp<0.15 and not bache(pv[-1]['e'],a)) or (gn is not None and gn<0.15 and not bache(b,nx[0]['s'])):
+        if b-a<GLUED_MAX: PEGADAS.append((a,b,'«'+' '.join(x['w'] for x in g)+'»'));continue
     lo=pv[-1]['e'] if pv else a-0.03;hi=nx[0]['s'] if nx else b+0.03
     holes.append([max(lo,a-0.03),min(hi,b+0.03),'fuera de guion','«'+' '.join(x['w'] for x in g)+'»'])
 holes=[h for h in holes if h[1]-h[0]>=0.06];holes.sort()
@@ -141,14 +167,17 @@ for h in holes:
 holes=merged
 # --- informe ---
 tot=sum(h[1]-h[0] for h in holes)
+md0=[f'- pausa natural de {b-a:.2f} s en {a:.2f}s {ctx(a,b)} (después de coma / marcador): se queda' for a,b in BEATS]+[f'- muletilla pegada en {a:.2f}s ({d}) {ctx(a,b)}: se queda (sacarla recorta la palabra vecina)' for a,b,d in PEGADAS]
 md=['# Aire y muletillas',f'nivel de habla (p70) {SP:.0f} dB · pausa ≤ {TH_LOW:.0f} dB · valle ≤ {SP-VALLE_DB:.0f} dB (confirmado con Whisper) · voz > {TH_VOICE:.0f} dB · pausas de ≥ {PAUSE_MAX:.2f} s: {len(pauses)} · valles: {len(valles)} · huecos: {len(holes)} ({tot:.2f} s)','']
 if VDESC and not REPORT: md+=['## Valles que se quedan (sacarlos se come una palabra)']+VDESC+['']
+if md0: md+=['## Se quedan a propósito (cortar entre frases, nunca dentro)']+md0+['']
 if REPORT:
-    rest_p=sorted([(a,b) for a,b in pauses]+valles);rest_f=[h for h in holes if h[2]!='pausa']
+    rest_p=sorted([(a,b) for a,b in pauses if (a,b) not in BEATS]+valles);rest_f=[h for h in holes if h[2]!='pausa']
     md+=['## Lo que queda después de la segunda pasada']+[f'- ⚠️ pausa de {b-a:.2f} s en {a:.2f}s {ctx(a,b)}' for a,b in rest_p]+[f'- ⚠️ {h[2]} en {h[0]:.2f}s ({h[3]}) {ctx(h[0],h[1])}' for h in rest_f]
     if not rest_p and not rest_f: md.append('- sin pausas de ≥ %.2f s ni muletillas detectables ✓'%PAUSE_MAX)
     prev=open(os.path.join(W,'aire.md')).read() if os.path.exists(os.path.join(W,'aire.md')) and '## Lo que queda' not in open(os.path.join(W,'aire.md')).read() else ''
     open(os.path.join(W,'aire.md'),'w').write(prev+('\n' if prev else '')+'\n'.join(md[2:] if prev else md)+'\n')   # la tabla de huecos de la primera pasada + lo que queda
+    if BEATS or PEGADAS: print(f'  se quedan a propósito: {len(BEATS)} pausa(s) natural(es) · {len(PEGADAS)} muletilla(s) pegada(s)')
     print(f'aire restante: {len(rest_p)} pausa(s) de ≥ {PAUSE_MAX:.2f} s · {len(rest_f)} muletilla(s)/fuera de guion (umbral habla {SP:.0f} dB)')
     for a,b in rest_p: print(f'  ⚠️  pausa de {b-a:.2f} s en {a:.2f}s {ctx(a,b)} → check.py en el crudo y, si es real, bajar pause_max o tocar segs.json')
     for h in rest_f: print(f'  ⚠️  {h[2]} en {h[0]:.2f}s ({h[3]}) {ctx(h[0],h[1])} → confirmar con check.py')
@@ -191,6 +220,11 @@ for h0,h1,tipo,det in holes:
             p=next((q for q in pieces if q['_k']==pi and not q.get('_drop')),None)
             if p is None: continue
             pa,pb=p['a'],p['b']
+            if tipo.startswith('pausa') and 'natural' in det and (pb-0.01<=s0<=pb+POST_END+0.08+BEAT or pa-PRE-0.08<=s1<=pa+0.01):   # pausa natural larga en el empalme:
+                if s0>=pb-0.01:                                                                                                  # se achica el margen solo lo que sobra
+                    nv=round(max(PAD_POST,(BEAT-0.1)-(h1-h0-0.08)),3)
+                    if p.get('post',9)>nv: p['post']=nv;changed+=1
+                continue
             if tipo.startswith('pausa'):   # el aire de un empalme vive en los márgenes que agrega edl.py (0,04 antes / 0,08–0,14 después) + redondeo:
                 if pb-0.01<=s0<=pb+POST_END+0.08 and s1>=pb:
                     if p.get('post',9)>PAD_POST: p['post']=PAD_POST;changed+=1

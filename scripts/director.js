@@ -106,6 +106,41 @@ const pf=face/T*100,pc=clean/T*100;
 (pc<5?W:O)(`Cara sin ningún gráfico encima: ${pc.toFixed(0)}%${pc<5?' (muy cargado: dejar respirar 1–2 tramos cortos, por ejemplo justo después de un remate)':''}.`);
 (maxIdle>15?W:O)(`Tramo más largo sin ningún evento visual: ${f2(maxIdle)} desde ${f2(idleAt)}${maxIdle>15?' (se vuelve monótono: sumar un punch-in o un b-roll)':''}.`);
 if(!evs.length||evs[0]>1.0)W('Nada visual en el primer segundo: el gancho necesita texto o movimiento desde el arranque.');
+// ── Gancho, preguntas abiertas y ritmo (aprendizajes del playbook de Nate Herk, SKILL.md 2b) ──
+{const art=fs.existsSync(path.join(WD,'arte.json'))?rd('arte.json'):{},G=art.gancho||{},ap=G.aperturas||[];
+ const words=edl.caps.flatMap(c=>c.words.map(w=>({w:w.w,t:w.s/FPS,seg:c.seg}))).sort((a,b)=>a.t-b.t);
+ const segAt=t=>{const c=edl.clips.find(c=>c.tl_in/FPS<=t&&t<c.tl_out/FPS);return c?c.seg:lastSeg;};
+ if(ap.length<3)W(`arte.json: faltan las 3 aperturas del gancho (gancho.aperturas tiene ${ap.length}): comparar 3 formas distintas de abrir con el mismo audio antes de elegir.`);
+ else{const pc=new Set(ap.map(a=>String(a.primer_cuadro||'').trim().toLowerCase()));if(pc.size<ap.length)W('Las aperturas del gancho repiten el mismo primer cuadro: tienen que ser materialmente distintas.');
+  if(G.elegida==null||!G.por_que)W('arte.json: gancho sin "elegida" o sin "por_que" (en qué gana: tema claro, curiosidad, se entiende sin sonido, el video la cumple).');
+  else O(`Gancho: apertura ${G.elegida+1} de ${ap.length} — ${String((ap[G.elegida]||{}).idea||'').slice(0,90)}`);}
+ const w0=words[0]?words[0].t:0;
+ if(!cfg.start_zero&&w0>0.35)W(`La voz arranca en ${f2(w0)}: tiene que arrancar antes de 0,3 s (sin silencio inicial).`);
+ if(cfg.start_zero){const first=[...jobs.filter(j=>j.track!=='cap'),...B].map(j=>j.start).sort((a,b)=>a-b)[0];if(first==null||first>0.1)W('start_zero sin nada en pantalla en el primer cuadro: el silencio inicial solo vale si el primer cuadro ya cuenta algo.');}
+ const cambios=[...jobs.filter(j=>j.track!=='cap').flatMap(j=>[j.start,j.end]),...B.flatMap(b=>[b.start,b.end]),...framing.filter((f,i)=>i&&(f.mode!==framing[i-1].mode||Math.abs(f.s0-framing[i-1].s1)>=6)).map(f=>f.tl_in/FPS),...framing.filter(f=>f.ramp_at!=null).map(f=>f.tl_in/FPS+f.ramp_at)].filter(t=>t>0.05&&t<T-0.05).sort((a,b)=>a-b);
+ const c1=cambios[0];if(c1==null||c1>1.5)W(`El primer cambio visual (corte con reencuadre, MG o b-roll) llega en ${c1==null?'—':f2(c1)}: tiene que caer entre 0,6 y 1,2 s, en la primera palabra fuerte.`);
+ if(!cambios.some(t=>t>=0.4&&t<=3))W('En los primeros 3 s no cambia nada en pantalla: a los 3 s el espectador tiene que haber visto un segundo estado (revelación, dato, reencuadre).');
+ let gmax=0,gat=0;[0,...cambios,T].reduce((a,b)=>{if(b-a>gmax){gmax=b-a;gat=a;}return b;});
+ const PMAX=cfg.plano_max??5;(gmax>PMAX?W:O)(`Plano más largo sin ningún cambio: ${f2(gmax)} desde ${f2(gat)} (promedio ${(T/(cambios.length+1)).toFixed(1)} s por plano)${gmax>PMAX?` — más de ${PMAX} s: reencuadre, punch-in o gráfico en la palabra fuerte de ese tramo`:''}.`);
+ // la cara nunca se va más de ~3,5 s (una conceptual puede llegar a su largo)
+ {let st=null;for(let t=0;t<=T;t+=0.05){const cov=fsj.find(f=>t>=f.start&&t<f.end)||B.find(b=>b.fx!=='pip'&&t>=b.start&&t<b.end);
+   if(cov&&st==null)st=t;if((!cov||t+0.05>T)&&st!=null){const d=t-st,lim=fsj.some(f=>f.scene==='concept'&&f.start<t&&f.end>st)?4.8:3.6;if(d>lim)W(`La cara desaparece ${f2(d)} seguidos desde ${f2(st)}: volver a la cara antes de ~3,5 s.`);st=null;}}}
+ // listas habladas: cada ítem con su propio cambio visual
+ const nm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+ const MK=['primero','segundo','tercero','cuarto','quinto'],marks=words.filter(w=>MK.includes(nm(w.w)));
+ if(marks.length>=2)for(const m of marks)if(!cambios.some(t=>Math.abs(t-m.t)<=0.7))W(`Ítem de lista «${m.w}» en ${f2(m.t)} sin cambio visual propio: cada ítem dicho lleva su plano (reencuadre, tarjeta o ítem que aparece).`);
+ // preguntas abiertas: la principal se abre en el gancho y se cierra ANTES del CTA
+ const Q=art.preguntas||[];
+ if(!Q.length)W('arte.json sin "preguntas": definir la pregunta que abre el gancho (qué se queda esperando el espectador) y en qué segmento se responde antes del CTA.');
+ else{const g3=segAt(Math.min(3,T-0.1));
+  if(Q.length>2)W(`Hay ${Q.length} preguntas abiertas: máximo 1 principal y 1 secundaria (más dispersa).`);
+  if(Q[0].abre_seg>g3)W(`La pregunta principal («${Q[0].pregunta}») se abre en el segmento ${Q[0].abre_seg}: tiene que quedar planteada en los primeros 3 s (segmento ${g3} o antes).`);
+  for(const q of Q){if(q.cierra_seg==null||q.cierra_seg<=q.abre_seg)W(`La pregunta «${q.pregunta}» no tiene cierre (cierra_seg) después de abrirse.`);
+   else if(q.cierra_seg>=lastSeg)W(`La pregunta «${q.pregunta}» recién se responde en el CTA: la respuesta va antes; pedir un mensaje no puede ser la única respuesta.`);
+   else O(`Pregunta «${q.pregunta}»: se abre en el seg ${q.abre_seg} y se cierra en el ${q.cierra_seg}${q.cierre?` («${String(q.cierre).slice(0,60)}»)`:''}.`);}}
+ // callback: el visual del gancho vuelve cuando se resuelve
+ if(art.callback){const cb=jobs.find(j=>j.id===art.callback);if(!cb)W(`arte.json: callback "${art.callback}" no es un id de jobs.json.`);else if(cb.start<T*0.5)W(`El callback ${cb.id} cae en ${f2(cb.start)}: tiene que volver en la resolución (segunda mitad), no al principio.`);else O(`Callback al gancho: ${cb.id} en ${f2(cb.start)}.`);}
+ else if(T>20)W('arte.json sin "callback": el visual del gancho tiene que volver transformado cuando se cierra la pregunta (id del job que lo repite).');}
 // ── Sonido ──
 const hits=sfx.filter(x=>x.cat==='hit');for(let i=1;i<hits.length;i++)if(hits[i].at-hits[i-1].at<4)W(`Dos golpes (hit) a menos de 4 s (${f2(hits[i-1].at)} y ${f2(hits[i].at)}): pierden fuerza.`);
 for(let i=1;i<sfx.length;i++)if(sfx[i].at-sfx[i-1].at<0.25&&sfx[i].cat!=='build'&&sfx[i-1].cat!=='build')W(`SFX encimados en ${f2(sfx[i].at)}: ${sfx[i-1].id} + ${sfx[i].id}.`);

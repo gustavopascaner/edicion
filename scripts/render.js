@@ -222,7 +222,10 @@ edl.clips.forEach((c,i)=>{const a=c.tl_in/FPS,b=c.tl_out/FPS,txt=c.text||'';let 
     else if(m==='push'){[s0,s1]=pe<108?[cap(112),cap(120)]:[100,108];}
     if(Math.abs(pe-s0)<8){[s0,s1]=pe>=108?[100,103]:[cap(114),cap(114)];m=pe>=108?'wide':'tight';}}
   if(m==='punch')lastPunch=a;
-  framing.push({i,mode:m,s0,s1,ramp:m==='snap'?0.25:null,tl_in:c.tl_in,tl_out:c.tl_out});prev=m;});
+  let ramp_at=null;   // el snap del gancho cae en la primera palabra fuerte (0,5–1,3 s), no en el cuadro 0: es el «primer corte» del video
+  if(m==='snap'){const ws=edl.caps.filter(k=>k.clip===i).flatMap(k=>k.words).map(w=>({w:norm(w.w),t:w.s/FPS})).filter(w=>w.t>=0.5&&w.t<=1.3&&w.t<b-0.3);
+    const ch=ws.find(w=>KW.has(w.w))||ws.find(w=>w.w.length>=5)||ws[0];if(ch)ramp_at=+Math.max(0,ch.t-a-0.2).toFixed(3);}
+  framing.push({i,mode:m,s0,s1,ramp:m==='snap'?0.25:null,...(ramp_at!=null?{ramp_at}:{}),tl_in:c.tl_in,tl_out:c.tl_out});prev=m;});
 fs.writeFileSync(path.join(WD,'framing.json'),JSON.stringify(framing,null,1));
 // No pisar la cara: los MG superpuestos (no los que van sobre b-roll, donde la cara no se ve) se reubican si la tocan (engine: avoidFace)
 for(const j of jobs){if(j.track!=='ov'&&j.track!=='ov2')continue;if(j.scene==='tracker'||j.p.free)continue;

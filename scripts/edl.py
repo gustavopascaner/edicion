@@ -3,7 +3,8 @@
 uso: python3 -I edl.py <workdir> [--no-verify] [--no-aire]   → <workdir>/edl.json (+ cut.wav, words.json, qa_words.json, aire.md)
 Después de verificar corre aire.py (segunda pasada): saca las pausas que quedaron en el corte y las muletillas que Whisper no transcribe
 (voz sin palabra, «eh/este/bueno» fuera del guion); si encontró algo, reescribe tight.json y vuelve a armar y verificar el corte.
-Lee config.json (fps, tail = segundos extra al final; post_pad 0.08 / post_pad_end 0.14 = aire después de la voz).
+Lee config.json (fps, tail = segundos extra al final; post_pad 0.08 / post_pad_end 0.14 = aire después de la voz; beat 0.30 = pausa natural
+después de coma, «:», «?» o marcador de lista como «primero»: se conserva hasta ese largo; beat: 0 la desactiva).
 Garantías del corte (no se negocian):
   · entradas redondeadas hacia ATRÁS y salidas hacia ADELANTE (nunca se come el inicio ni la última letra por redondeo a frames)
   · si la voz sigue sonando justo en el punto de corte, el corte se corre (hasta 3 frames) a donde ya hay silencio
@@ -18,6 +19,13 @@ import atexit,time;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 FPS=cfg.get('fps',30);PRE=0.04;TAIL=cfg.get('tail',1.2)
 POST=cfg.get('post_pad',0.08);POST_END=cfg.get('post_pad_end',0.14)
 P=json.load(open(os.path.join(W,'tight.json')))
+BEAT=cfg.get('beat',0.30) or 0   # pausa natural después de coma / marcador de lista (aprendizaje del playbook de Nate Herk: «cortar entre frases, nunca dentro»)
+MARCAS={'primero','segundo','tercero','cuarto','quinto','despues','ultimo','finalmente'}
+def es_pausa_natural(t):
+    t=t.rstrip()
+    if t.endswith((',',';',':','?','…')): return True
+    import unicodedata;u=unicodedata.normalize('NFD',(t.split() or [''])[-1].lower()).encode('ascii','ignore').decode().strip('.,;:!?¡¿…')
+    return u in MARCAS and not t.endswith(('.','!'))
 # energía por frame (dB) del audio que se transcribió: es la MISMA línea de tiempo que el crudo conformado (conform.py)
 w=wave.open(os.path.join(W,'audio16k.wav'));SR=w.getframerate();raw=w.readframes(w.getnframes());S=struct.unpack('<%dh'%(len(raw)//2),raw);NFR=int(len(S)/SR*FPS)
 N=SR/FPS
@@ -33,6 +41,9 @@ iv=[]
 for ci,p in enumerate(P):
     nx=P[ci+1] if ci+1<len(P) else None;end=(not nx) or nx['seg']!=p['seg'] or p['t'].rstrip().endswith(('.',',',':',';','?','!','…'))
     post=p.get('post',POST_END if end else POST)   # aire.py achica los márgenes de los empalmes donde quedaba una pausa
+    if BEAT and nx and 'post' not in p and es_pausa_natural(p['t']):   # pausa natural (coma, «:», «?», «primero,»): se respeta hasta config.beat (0,30 s);
+        g=nx['a']-p['b']                                                 # si la pausa real es más corta, los clips se pisan y queda la original (sin corte)
+        if g>0: post=max(post,min(g-PRE+1/FPS,BEAT-0.1))   # −0,1: el redondeo a cuadros y la cola de la palabra suman el resto
     a=p['a']-p.get('pre',PRE);b=p['b']+post+(TAIL if ci==len(P)-1 else 0)
     iv.append([max(0,math.floor(a*FPS+1e-6)),min(NFR,math.ceil(b*FPS-1e-6))])
 if cfg.get('start_zero') and iv: iv[0][0]=0   # gancho visual: el video arranca en el segundo 0 del master (silencio inicial a propósito); los subtítulos siguen a la voz

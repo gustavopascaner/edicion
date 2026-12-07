@@ -141,7 +141,9 @@ def build():
         f=FRAMING.get(i)
         if not f: mot=motion(S_(100),[(c['src_in'],S_(100)),(c['src_out'],S_(106))]) if i%2==0 else motion(S_(118))
         elif f['s0']==f['s1']: mot=motion(S_(f['s0']))
-        elif f.get('ramp'): r=min(c['src_out']-1,c['src_in']+fr(f['ramp']));mot=motion(S_(f['s0']),[(c['src_in'],S_(f['s0'])),(r,S_(f['s1'])),(c['src_out'],S_(f['s1']+1))])
+        elif f.get('ramp'):
+            r0=min(c['src_out']-2,c['src_in']+fr(f.get('ramp_at') or 0));r=min(c['src_out']-1,r0+fr(f['ramp']))   # ramp_at: el zoom arranca en la primera palabra fuerte
+            mot=motion(S_(f['s0']),([(c['src_in'],S_(f['s0']))] if r0>c['src_in'] else [])+[(r0,S_(f['s0'])),(r,S_(f['s1'])),(c['src_out'],S_(f['s1']+1))])
         else: mot=motion(S_(f['s0']),[(c['src_in'],S_(f['s0'])),(c['src_out'],S_(f['s1']))])
         link=(f'<link><linkclipref>{vid}</linkclipref><mediatype>video</mediatype><trackindex>1</trackindex><clipindex>{i+1}</clipindex></link>'
               f'<link><linkclipref>{aid}</linkclipref><mediatype>audio</mediatype><trackindex>1</trackindex><clipindex>{i+1}</clipindex><groupindex>1</groupindex></link>')

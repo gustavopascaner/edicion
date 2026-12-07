@@ -105,6 +105,48 @@
    "desc": "Literales: autos, arrancar, pasar de largo.",
    "rel_db": 12,
    "tail": 99
+  },
+  "notif": {
+   "gain": 0.25,
+   "auto": false,
+   "desc": "Literal: notificación o mensaje que llega al celular (WhatsApp, DM, turno confirmado).",
+   "rel_db": 12,
+   "tail": 1.5
+  },
+  "dinero": {
+   "gain": 0.25,
+   "auto": false,
+   "desc": "Literal: caja registradora, cobrar, facturar, plata.",
+   "rel_db": 12,
+   "tail": 1.5
+  },
+  "camara": {
+   "gain": 0.25,
+   "auto": false,
+   "desc": "Literal: sacar una foto, captura, grabarse.",
+   "rel_db": 12,
+   "tail": 1.5
+  },
+  "medico": {
+   "gain": 0.25,
+   "auto": false,
+   "desc": "Literal: monitor cardíaco, hospital, guardia.",
+   "rel_db": 12,
+   "tail": 4
+  },
+  "teclado": {
+   "gain": 0.25,
+   "auto": false,
+   "desc": "Literal: alguien tipeando en la compu (escribir un mail, buscar en Google).",
+   "rel_db": 12,
+   "tail": 4
+  },
+  "publico": {
+   "gain": 0.25,
+   "auto": false,
+   "desc": "Literal: risas y aplausos (remate de humor). Usar muy poco.",
+   "rel_db": 12,
+   "tail": 4
   }
  },
  "sounds": {
@@ -186,6 +228,17 @@
    "tp": -6.4,
    "desc": "Riser suave de 3 s; el pico es el final (evento).",
    "source": "sintetizado (sfx_synth.py)"
+  },
+  "obturador": {
+   "cat": "camara",
+   "file": "camara/obturador.wav",
+   "dur": 0.943,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -21.9,
+   "tp": -1.0,
+   "desc": "Literal: obturador de cámara (foto, captura, grabarse)",
+   "source": "camera-shutter.wav"
   },
   "car-ignition": {
    "cat": "car",
@@ -286,6 +339,28 @@
    "desc": "Click digital, interfaz/app",
    "source": "Click Digital Bot.wav"
   },
+  "click-tecla-1": {
+   "cat": "click",
+   "file": "click/click-tecla-1.wav",
+   "dur": 0.325,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -70.0,
+   "tp": -1.0,
+   "desc": "Tecla o clic de mouse real (Envato)",
+   "source": "computer-mouse-clicks-and-keyboard-typing-1.wav"
+  },
+  "click-tecla-2": {
+   "cat": "click",
+   "file": "click/click-tecla-2.wav",
+   "dur": 0.272,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -70.0,
+   "tp": -1.0,
+   "desc": "Tecla o clic de mouse real (Envato)",
+   "source": "computer-mouse-clicks-and-keyboard-typing-5.wav"
+  },
   "click-tick-1": {
    "cat": "click",
    "file": "click/click-tick-1.wav",
@@ -319,6 +394,39 @@
    "desc": "Tick de interfaz, seco y corto (banda 3800 Hz).",
    "source": "sintetizado (sfx_synth.py)"
   },
+  "click-ui": {
+   "cat": "click",
+   "file": "click/click-ui.wav",
+   "dur": 0.8,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -8.9,
+   "desc": "Sonido de interfaz moderna (Envato)",
+   "source": "modern-ui-sfx.wav"
+  },
+  "caja-registradora": {
+   "cat": "dinero",
+   "file": "dinero/caja-registradora.wav",
+   "dur": 1.28,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.5,
+   "tp": -1.0,
+   "desc": "Literal: caja registradora con monedas (cobrar, facturar, plata)",
+   "source": "cash-register-coins.wav"
+  },
+  "caja-registradora-2": {
+   "cat": "dinero",
+   "file": "dinero/caja-registradora-2.wav",
+   "dur": 3.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.5,
+   "tp": -1.0,
+   "desc": "Literal: caja registradora (cobrar, facturar, plata)",
+   "source": "moneycashregister-ps03-65.wav"
+  },
   "ding-1": {
    "cat": "ding",
    "file": "ding/ding-1.wav",
@@ -329,6 +437,17 @@
    "tp": -3.7,
    "desc": "Ding: acierto, check, idea",
    "source": "ding.wav"
+  },
+  "ding-app": {
+   "cat": "ding",
+   "file": "ding/ding-app.wav",
+   "dur": 1.133,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -9.0,
+   "desc": "Sonido positivo de app, acierto (Envato)",
+   "source": "app-positive-sfx.wav"
   },
   "ding-bell-1": {
    "cat": "ding",
@@ -363,6 +482,28 @@
    "desc": "Campanita suave (1047 Hz).",
    "source": "sintetizado (sfx_synth.py)"
   },
+  "ding-marimba": {
+   "cat": "ding",
+   "file": "ding/ding-marimba.wav",
+   "dur": 1.26,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -5.0,
+   "desc": "Marimba de notificación, dato positivo (Envato)",
+   "source": "marimba-notification.wav"
+  },
+  "error-beep": {
+   "cat": "error",
+   "file": "error/error-beep.wav",
+   "dur": 1.2,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -8.5,
+   "desc": "Beep de error (Envato)",
+   "source": "beepmedpitche-gfx010601.wav"
+  },
   "error-buzz-soft": {
    "cat": "error",
    "file": "error/error-buzz-soft.wav",
@@ -373,6 +514,17 @@
    "tp": -11.4,
    "desc": "Dos tonos graves descendentes, suave (✗).",
    "source": "sintetizado (sfx_synth.py)"
+  },
+  "error-notif": {
+   "cat": "error",
+   "file": "error/error-notif.wav",
+   "dur": 1.5,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -5.8,
+   "desc": "Notificación de error (Envato)",
+   "source": "splendid-notification-error.wav"
   },
   "error-thud-soft": {
    "cat": "error",
@@ -486,6 +638,28 @@
    "desc": "Tartamudeo digital corto (pasos de tono y ruido en ráfagas).",
    "source": "sintetizado (sfx_synth.py)"
   },
+  "glitch-env-1": {
+   "cat": "glitch",
+   "file": "glitch/glitch-env-1.wav",
+   "dur": 1.5,
+   "anchor": 0.923,
+   "anchor_mode": "peak",
+   "lufs": -16.7,
+   "tp": -1.0,
+   "desc": "Glitch digital (Envato)",
+   "source": "glitch-01.wav"
+  },
+  "glitch-env-2": {
+   "cat": "glitch",
+   "file": "glitch/glitch-env-2.wav",
+   "dur": 1.5,
+   "anchor": 0.509,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -5.8,
+   "desc": "Glitch digital (Envato)",
+   "source": "glitch-04.wav"
+  },
   "glitch-out": {
    "cat": "glitch",
    "file": "glitch/glitch-out.wav",
@@ -509,6 +683,39 @@
    "source": "OhmLab_Cinematic-Hit-Dramatic-Bass-Drop.wav",
    "rotate": false,
    "tail": 2.8
+  },
+  "hit-cine-1": {
+   "cat": "hit",
+   "file": "hit/hit-cine-1.wav",
+   "dur": 2.0,
+   "anchor": 1.454,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -5.8,
+   "desc": "Impacto cinematográfico grabado (Envato)",
+   "source": "mountain-audio-cinematic-impact.wav"
+  },
+  "hit-cine-2": {
+   "cat": "hit",
+   "file": "hit/hit-cine-2.wav",
+   "dur": 2.0,
+   "anchor": 0.062,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -1.0,
+   "desc": "Golpe grave cinematográfico (Envato)",
+   "source": "mountain-audio-cinematic-bass-hit.wav"
+  },
+  "hit-cine-3": {
+   "cat": "hit",
+   "file": "hit/hit-cine-3.wav",
+   "dur": 2.5,
+   "anchor": 0.076,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -1.0,
+   "desc": "Golpe grande con reverb (Envato)",
+   "source": "mountain-audio-big-hit-with-reverb.wav"
   },
   "hit-sub-1": {
    "cat": "hit",
@@ -542,6 +749,61 @@
    "tp": -3.4,
    "desc": "Golpe grave con cuerpo (58 Hz de fondo).",
    "source": "sintetizado (sfx_synth.py)"
+  },
+  "monitor-cardiaco": {
+   "cat": "medico",
+   "file": "medico/monitor-cardiaco.wav",
+   "dur": 4.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -6.7,
+   "desc": "Literal: monitor cardíaco de hospital (pip pip)",
+   "source": "beepmed-heart-rate-monitor-medical-machine-loop-01.wav"
+  },
+  "monitor-cardiaco-2": {
+   "cat": "medico",
+   "file": "medico/monitor-cardiaco-2.wav",
+   "dur": 5.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -8.8,
+   "desc": "Literal: beeps de monitor cardíaco",
+   "source": "hospitals-heart-monitor-beeps-various-heart-monitor-sdclbry.wav"
+  },
+  "notif-1": {
+   "cat": "notif",
+   "file": "notif/notif-1.wav",
+   "dur": 0.761,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -6.8,
+   "desc": "Literal: llega un mensaje al celular (WhatsApp, DM)",
+   "source": "app-message.wav"
+  },
+  "notif-2": {
+   "cat": "notif",
+   "file": "notif/notif-2.wav",
+   "dur": 1.197,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -8.3,
+   "desc": "Literal: mensaje entrante en el celular",
+   "source": "incoming-message.wav"
+  },
+  "notif-3": {
+   "cat": "notif",
+   "file": "notif/notif-3.wav",
+   "dur": 0.829,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -16.0,
+   "tp": -4.3,
+   "desc": "Literal: notificación de app",
+   "source": "app-notification-2.wav"
   },
   "poof-1": {
    "cat": "poof",
@@ -621,6 +883,28 @@
    "desc": "Pop suave de burbuja (500→210 Hz).",
    "source": "sintetizado (sfx_synth.py)"
   },
+  "risas-aplausos": {
+   "cat": "publico",
+   "file": "publico/risas-aplausos.wav",
+   "dur": 5.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -19.3,
+   "tp": -1.0,
+   "desc": "Literal: público que se ríe y aplaude (humor, remate)",
+   "source": "crowd-laughs-and-applause-ocp-0483-19.wav"
+  },
+  "risas-aplausos-2": {
+   "cat": "publico",
+   "file": "publico/risas-aplausos-2.wav",
+   "dur": 5.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -20.5,
+   "tp": -1.0,
+   "desc": "Literal: risas y aplausos en sala",
+   "source": "laughterapplause-2005-79.wav"
+  },
   "splash-1": {
    "cat": "splash",
    "file": "splash/splash-1.wav",
@@ -665,6 +949,28 @@
    "desc": "Salpicadura",
    "source": "Splash 4.wav"
   },
+  "tipeo": {
+   "cat": "teclado",
+   "file": "teclado/tipeo.wav",
+   "dur": 4.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -27.8,
+   "tp": -1.0,
+   "desc": "Literal: alguien tipeando en la compu",
+   "source": "computer-mouse-clicks-and-keyboard-typing-9.wav"
+  },
+  "tipeo-2": {
+   "cat": "teclado",
+   "file": "teclado/tipeo-2.wav",
+   "dur": 4.0,
+   "anchor": 0.0,
+   "anchor_mode": "onset",
+   "lufs": -29.1,
+   "tp": -1.0,
+   "desc": "Literal: tipeo y clics en la compu",
+   "source": "computer-mouse-clicks-and-keyboard-typing-8.wav"
+  },
   "sweep-cloak": {
    "cat": "whoosh",
    "file": "whoosh/sweep-cloak.wav",
@@ -697,6 +1003,50 @@
    "tp": -6.7,
    "desc": "Aire que baja y se va (pico a los 0,2 s).",
    "source": "sintetizado (sfx_synth.py)"
+  },
+  "whoosh-env-1": {
+   "cat": "whoosh",
+   "file": "whoosh/whoosh-env-1.wav",
+   "dur": 0.605,
+   "anchor": 0.221,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -6.5,
+   "desc": "Swoosh corto (Envato)",
+   "source": "swoosh-pack-3-3.wav"
+  },
+  "whoosh-env-2": {
+   "cat": "whoosh",
+   "file": "whoosh/whoosh-env-2.wav",
+   "dur": 0.63,
+   "anchor": 0.187,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -8.1,
+   "desc": "Swoosh corto (Envato)",
+   "source": "swoosh-pack-3-5.wav"
+  },
+  "whoosh-env-3": {
+   "cat": "whoosh",
+   "file": "whoosh/whoosh-env-3.wav",
+   "dur": 0.544,
+   "anchor": 0.22,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -6.1,
+   "desc": "Swoosh corto (Envato)",
+   "source": "swoosh-pack-3-9.wav"
+  },
+  "whoosh-env-4": {
+   "cat": "whoosh",
+   "file": "whoosh/whoosh-env-4.wav",
+   "dur": 0.567,
+   "anchor": 0.167,
+   "anchor_mode": "peak",
+   "lufs": -16.0,
+   "tp": -1.2,
+   "desc": "Whoosh de transición (Envato)",
+   "source": "whoosh-transitions-07.wav"
   },
   "whoosh-soft-3": {
    "cat": "whoosh",

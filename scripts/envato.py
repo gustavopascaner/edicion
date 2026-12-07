@@ -4,7 +4,7 @@ El MCP público de Envato (https://mcp.envato.com/mcp) solo BUSCA: no descarga n
 (no hace falta tenerlo configurado en el agente), baja las vistas previas con marca de agua para elegir y ubicar el
 material. Al elegir (use) NO se usa la vista previa: se licencia y descarga el original enseguida y collect lo registra.
 
-uso:
+uso (POR DEFECTO busca en la BIBLIOTECA local ya licenciada; ver biblioteca.py. --envato = buscar en Envato Elements):
   envato.py search <work> video "<términos en inglés>" [--n 8] [--vertical] [--sub Medical] [--min 5] [--max 30]
   envato.py search <work> music "<términos>" [--n 6] [--mood inspiring] [--tempo "Medium (90-110 BPM)"] [--genre corporate]
         → <work>/envato/<kind>_<slug>.json + hoja de candidatos <work>/envato/<kind>_<slug>.jpg (videos) / perfil de energía (música)
@@ -20,7 +20,7 @@ import os as _o,sys as _s,subprocess as _sp
 if _o.name=='nt' and __name__=='__main__' and not _s.flags.utf8_mode: _s.exit(_sp.run([_s.executable,'-X','utf8','-I',_o.path.abspath(__file__),*_s.argv[1:]]).returncode)  # Windows: acentos en UTF-8
 import json,os,re,subprocess,sys,time,urllib.request,zipfile,shutil,math,array
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import timing
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import timing,biblioteca
 MCP=os.environ.get('ENVATO_MCP_URL','https://mcp.envato.com/mcp');UA={'User-Agent':'Mozilla/5.0'}
 slug=lambda s:re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')[:40]
 norm=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
@@ -57,8 +57,7 @@ def energy(p,step=5):
     rms=[math.sqrt(sum(x*x for x in a[i:i+n:20])/max(1,len(a[i:i+n:20]))) for i in range(0,len(a),n)];m=max(rms) or 1
     return ''.join(bars[min(7,int(r/m*7.99))] for r in rms)
 
-def search(W,kind,terms,o):
-    E=os.path.join(W,'envato');os.makedirs(E,exist_ok=True);name=f'{kind}_{slug(terms)}';n=int(o.get('n',8 if kind=='video' else 6))
+def _envato(E,name,kind,terms,o,n):
     f={}
     if kind=='video':
         f['categories']='Stock Footage'
@@ -88,7 +87,16 @@ def search(W,kind,terms,o):
         except Exception as e: it['error']=str(e)[:120]
         return it
     with ThreadPoolExecutor(6) as ex: items=list(ex.map(fetch,enumerate(items)))
-    json.dump({'kind':kind,'terms':terms,'filters':f,'items':items},open(os.path.join(E,name+'.json'),'w'),indent=1,ensure_ascii=False)
+    return items,f
+
+def search(W,kind,terms,o):
+    E=os.path.join(W,'envato');os.makedirs(E,exist_ok=True);name=f'{kind}_{slug(terms)}';n=int(o.get('n',8 if kind=='video' else 6))
+    if o.get('envato'): items,f=_envato(E,name,kind,terms,o,n)
+    else:
+        items=biblioteca.find(kind,terms,o,probe);name='bib_'+name;f={'fuente':'biblioteca'}
+        if not items:
+            print(f'La biblioteca no tiene {"videos" if kind=="video" else "música"} para «{terms}»'+(' en vertical' if o.get('vertical') else '')+'. Probar otros términos en inglés (lo que se ve: objeto, acción, lugar) o una categoría en castellano; --envato busca en Envato Elements (solo mientras la suscripción esté activa).');return
+    json.dump({'kind':kind,'terms':terms,'filters':f,'source':f.get('fuente','envato'),'items':items},open(os.path.join(E,name+'.json'),'w'),indent=1,ensure_ascii=False)
     if kind=='video':
         rows=[]
         for it in items:
@@ -103,7 +111,7 @@ def search(W,kind,terms,o):
             print('hoja de candidatos:',sheet,'(una fila por candidato, en orden: fila 1 = #'+str(int(rows[0].rsplit('_',1)[1][:-4]))+')' if rows else '')
     for it in items:
         extra=f"{it.get('w','?')}x{it.get('h','?')} {it.get('dur',0):.0f}s" if kind=='video' else f"{it.get('dur',0):.0f}s  energía {energy(it['preview']) if 'preview' in it else '?'}"
-        print(f"#{it['n']:<2} {it['title'][:50]:50s} · {it['author'][:18]:18s} · {extra}{'  ⚠️ '+it['error'] if 'error' in it else ''}")
+        print(f"#{it['n']:<2} {it['title'][:50]:50s} · {it['author'][:18]:18s} · {extra}{'  ⚠️ '+it['error'] if 'error' in it else ''}{'  usos '+str(it['usos']) if 'usos' in it else ''}")
     print(f'→ elegir con: envato.py use "{W}" <clave> {name}#<n>')
 
 def cfgio(W,c=None):
@@ -112,6 +120,14 @@ def cfgio(W,c=None):
     json.dump(c,open(p,'w'),indent=1,ensure_ascii=False)
 def use(W,key,ref,preview=False):
     name,n=ref.split('#');d=json.load(open(os.path.join(W,'envato',name+'.json')));it=next(x for x in d['items'] if x['n']==int(n))
+    if d.get('source')=='biblioteca':   # ya licenciado: se clona a Assets/Envato, sin descargar nada
+        c=cfgio(W);out=biblioteca.take(it,os.path.join(c['edit_dir'],'Assets','Envato'),key,slug);p=probe(out)
+        env=dict(url=it.get('item_url',''),title=it['title'],author=it['author'],kind=d['kind'],search=d['terms'],status='licensed',file=out,source='biblioteca',lib=it['lib'],chosen=time.time())
+        if d['kind']=='video': c.setdefault('broll',{})[key]=dict(path=out,frames=p['frames'],rate=p['rate'],w=p['w'],h=p['h'],envato=env)
+        else:
+            m=c.get('music') if isinstance(c.get('music'),dict) else {}
+            m.update(path=out,dur=round(p['dur'],2),envato=env);c['music']=m;c.pop('music_dur',None)
+        cfgio(W,c);print(f"✓ {key} = {it['title']} (biblioteca, ya licenciado) → {out}");return
     if preview and 'preview' not in it: raise SystemExit('ese candidato no tiene vista previa descargable; elegir otro')
     c=cfgio(W);env=dict(url=it['item_url'],title=it['title'],author=it['author'],kind=d['kind'],search=d['terms'],status='preview' if preview else 'pending',preview=it.get('preview'),chosen=time.time())
     if d['kind']=='video':
@@ -210,7 +226,7 @@ def report(W):
     if not rows: print('Sin material de Envato.');return
     print('| Clave | Tipo | Título | Autor | Estado | Link |\n|---|---|---|---|---|---|')
     for k,b in rows:
-        e=b['envato'];print(f"| {k} | {'B-roll' if e['kind']=='video' else 'Música'} | {e['title']} | {e['author']} | {'✅ licenciado' if e['status']=='licensed' else '⚠️ vista previa con marca de agua: falta licenciar' if e['status']=='preview' else '⏳ falta licenciar y descargar'} | {e['url']} |")
+        e=b['envato'];print(f"| {k} | {'B-roll' if e['kind']=='video' else 'Música'} | {e['title']} | {e['author']} | {'📚 biblioteca (licenciado)' if e.get('source')=='biblioteca' else '✅ licenciado' if e['status']=='licensed' else '⚠️ vista previa con marca de agua: falta licenciar' if e['status']=='preview' else '⏳ falta licenciar y descargar'} | {e['url']} |")
 
 if __name__=='__main__':
     a=sys.argv[1:];t0=time.time()
@@ -218,7 +234,7 @@ if __name__=='__main__':
     cmd,W=a[0],a[1];o={};pos=[];i=2
     while i<len(a):
         if a[i].startswith('--'):
-            if a[i] in('--vertical','--preview'): o[a[i][2:]]=True;i+=1
+            if a[i] in('--vertical','--preview','--envato'): o[a[i][2:]]=True;i+=1
             elif a[i]=='--file': o['file']=(a[i+1],a[i+2]);i+=3
             else: o[a[i][2:]]=a[i+1];i+=2
         else: pos.append(a[i]);i+=1

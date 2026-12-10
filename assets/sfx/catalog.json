@@ -181,7 +181,8 @@
    "lufs": -16.0,
    "tp": -5.7,
    "desc": "Boing de resorte, tono de humor.",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "reverse-whoosh": {
    "cat": "build",
@@ -216,7 +217,8 @@
    "lufs": -16.0,
    "tp": -5.6,
    "desc": "Riser suave de 2 s; el pico es el final (evento).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "riser-short-2": {
    "cat": "build",
@@ -227,7 +229,8 @@
    "lufs": -16.0,
    "tp": -6.4,
    "desc": "Riser suave de 3 s; el pico es el final (evento).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "obturador": {
    "cat": "camara",
@@ -370,7 +373,8 @@
    "lufs": -70.0,
    "tp": -1.0,
    "desc": "Tick de interfaz, seco y corto (banda 3000 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "click-tick-2": {
    "cat": "click",
@@ -381,7 +385,8 @@
    "lufs": -70.0,
    "tp": -1.0,
    "desc": "Tick de interfaz, seco y corto (banda 2200 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "click-tick-3": {
    "cat": "click",
@@ -392,7 +397,8 @@
    "lufs": -70.0,
    "tp": -1.0,
    "desc": "Tick de interfaz, seco y corto (banda 3800 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "click-ui": {
    "cat": "click",
@@ -458,7 +464,8 @@
    "lufs": -16.0,
    "tp": -9.2,
    "desc": "Campanita suave (784 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "ding-bell-2": {
    "cat": "ding",
@@ -469,7 +476,8 @@
    "lufs": -16.0,
    "tp": -9.4,
    "desc": "Campanita suave (932 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "ding-bell-3": {
    "cat": "ding",
@@ -480,7 +488,8 @@
    "lufs": -16.0,
    "tp": -9.7,
    "desc": "Campanita suave (1047 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "ding-marimba": {
    "cat": "ding",
@@ -513,7 +522,8 @@
    "lufs": -16.0,
    "tp": -11.4,
    "desc": "Dos tonos graves descendentes, suave (✗).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "error-notif": {
    "cat": "error",
@@ -535,7 +545,8 @@
    "lufs": -16.0,
    "tp": -5.6,
    "desc": "Golpecito grave y opaco de \"no va\" (✗).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "game-over": {
    "cat": "error",
@@ -636,7 +647,8 @@
    "lufs": -16.0,
    "tp": -4.1,
    "desc": "Tartamudeo digital corto (pasos de tono y ruido en ráfagas).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "glitch-env-1": {
    "cat": "glitch",
@@ -726,7 +738,8 @@
    "lufs": -16.0,
    "tp": -3.6,
    "desc": "Golpe grave con cuerpo (48 Hz de fondo).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "hit-sub-2": {
    "cat": "hit",
@@ -737,7 +750,8 @@
    "lufs": -16.0,
    "tp": -3.4,
    "desc": "Golpe grave con cuerpo (42 Hz de fondo).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "hit-sub-3": {
    "cat": "hit",
@@ -748,7 +762,8 @@
    "lufs": -16.0,
    "tp": -3.4,
    "desc": "Golpe grave con cuerpo (58 Hz de fondo).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "monitor-cardiaco": {
    "cat": "medico",
@@ -859,7 +874,8 @@
    "lufs": -70.0,
    "tp": -1.0,
    "desc": "Pop suave de burbuja (640→270 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "pop-soft-2": {
    "cat": "pop",
@@ -870,7 +886,8 @@
    "lufs": -70.0,
    "tp": -1.0,
    "desc": "Pop suave de burbuja (840→340 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "pop-soft-3": {
    "cat": "pop",
@@ -881,7 +898,8 @@
    "lufs": -70.0,
    "tp": -1.0,
    "desc": "Pop suave de burbuja (500→210 Hz).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "risas-aplausos": {
    "cat": "publico",
@@ -991,7 +1009,8 @@
    "lufs": -16.0,
    "tp": -7.8,
    "desc": "Aire que sube y pasa (pico a los 0,35 s).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "whoosh-air-2": {
    "cat": "whoosh",
@@ -1002,7 +1021,8 @@
    "lufs": -16.0,
    "tp": -6.7,
    "desc": "Aire que baja y se va (pico a los 0,2 s).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "whoosh-env-1": {
    "cat": "whoosh",
@@ -1057,7 +1077,8 @@
    "lufs": -16.0,
    "tp": -5.2,
    "desc": "Whoosh corto y suave, de paso rápido.",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "woosh-1": {
    "cat": "whoosh",
@@ -1113,7 +1134,8 @@
    "lufs": -16.0,
    "tp": -7.9,
    "desc": "Brillo suave de aparición (aire y armónicos).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "wind-shimmer-2": {
    "cat": "wind",
@@ -1124,7 +1146,8 @@
    "lufs": -16.0,
    "tp": -8.5,
    "desc": "Brillo suave de aparición (aire y armónicos).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "wind-shimmer-3": {
    "cat": "wind",
@@ -1135,7 +1158,8 @@
    "lufs": -16.0,
    "tp": -9.0,
    "desc": "Brillo suave de aparición (aire y armónicos).",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "zoom-1": {
    "cat": "zoom",
@@ -1157,7 +1181,8 @@
    "lufs": -16.0,
    "tp": -7.3,
    "desc": "Barrido ascendente 220→880 Hz que cierra en el acercamiento.",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   },
   "zoom-sweep-2": {
    "cat": "zoom",
@@ -1168,7 +1193,8 @@
    "lufs": -16.0,
    "tp": -7.6,
    "desc": "Barrido ascendente 300→1100 Hz que cierra en el acercamiento.",
-   "source": "sintetizado (sfx_synth.py)"
+   "source": "sintetizado (sfx_synth.py)",
+   "rotate": false
   }
  },
  "levels": {
